@@ -1,3 +1,4 @@
+# EUID:mm1883
 # Simple Key-Value Store
 
 A persistent key-value store in Python. Every write goes to an append-only
