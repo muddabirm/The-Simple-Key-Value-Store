@@ -13,60 +13,49 @@ Needs Python 3.10 or newer. There are no third-party dependencies.
 ```bash
 python3 main.py
 ```
-
-Commands are read from stdin and replies go to stdout, so the program can be
-used interactively or by piping commands in:
-
 ```bash
 printf 'SET name alice\nGET name\nEXIT\n' | python3 main.py
 ```
 
 ## Commands
 
-| Command | Reply |
-|---|---|
-| `SET <key> <value>` | `OK` |
-| `GET <key>` | the value, or an empty line if the key is missing |
-| `DEL <key> [key ...]` | number of keys deleted |
-| `EXISTS <key> [key ...]` | number of keys that exist |
-| `MSET <k1> <v1> [k2 v2 ...]` | `OK` |
-| `MGET <k1> [k2 ...]` | one line per key (empty if missing) |
-| `EXPIRE <key> <seconds>` | `1` if the TTL was set, `0` if the key is missing |
-| `TTL <key>` | seconds left, `-1` if no TTL, `-2` if missing or expired |
-| `RANGE <start> <end>` | keys in `[start, end]` in sorted order, then `END` (`""` = no bound) |
-| `BEGIN` / `COMMIT` / `ABORT` | `OK` |
-| `HSET <hash> <field> <value> [field value ...]` | number of new fields |
-| `HGET <hash> <field>` | the value, or an empty line |
-| `HGETALL <hash>` | field and value on alternating lines |
-| `LPUSH` / `RPUSH <key> <value> [value ...]` | new list length |
-| `LPOP` / `RPOP <key>` | the popped value, or an empty line |
-| `LRANGE <key> <start> <stop>` | one element per line (negative indexes count from the end) |
-| `INCR` / `DECR <key>` | the new value |
-| `FLUSHDB` | `OK` |
-| `EXIT` / `QUIT` | closes the program |
+## Supported Commands
+
+### Basic Key-Value
+* `SET <key> <value>` - sets the value for a key (prints `OK`)
+* `GET <key>` - prints the value of the key, or a blank line if it doesn't exist
+* `DEL <key> [key ...]` - deletes one or more keys and prints how many were removed
+* `EXISTS <key> [key ...]` - prints how many of the given keys exist
+* `MSET <k1> <v1> [k2 v2 ...]` - sets multiple key-value pairs at once (prints `OK`)
+* `MGET <k1> [k2 ...]` - prints the values for multiple keys, one per line (blank line if missing)
+* `INCR <key>` / `DECR <key>` - increments or decrements an integer value and prints the result
+
+### Expiration & Range
+* `EXPIRE <key> <seconds>` - sets a timeout on a key (prints `1` if set, `0` if key doesn't exist)
+* `TTL <key>` - prints remaining time in seconds (`-1` if no expiration, `-2` if missing/expired)
+* `RANGE <start> <end>` - prints keys between `start` and `end` in sorted order, followed by `END` (use `""` for no bound)
+
+### Transactions
+* `BEGIN` - starts a transaction block (prints `OK`)
+* `COMMIT` - saves all changes made during the transaction (prints `OK`)
+* `ABORT` - cancels the transaction and rolls back changes (prints `OK`)
+
+### Hashes
+* `HSET <hash> <field> <value> [field value ...]` - sets fields in a hash and prints how many new fields were added
+* `HGET <hash> <field>` - prints the value of a hash field, or a blank line if not found
+* `HGETALL <hash>` - prints all fields and values in a hash on alternating lines
+
+### Lists
+* `LPUSH <key> <value> [value ...]` / `RPUSH <key> <value> [value ...]` - adds values to the front or back of a list and prints the new length
+* `LPOP <key>` / `RPOP <key>` - removes and prints the first or last item (or a blank line if empty)
+* `LRANGE <key> <start> <stop>` - prints list elements from `start` to `stop`, one per line (supports negative indexing)
+
+### Other
+* `FLUSHDB` - clears all keys from the database (prints `OK`)
+* `EXIT` / `QUIT` - exits the program
 
 Command names are case-insensitive. Arguments can be quoted
 (`SET k "hello world"`). Errors are printed as `ERR <message>`.
-
-## Design
-
-- **`kvstore/hashmap.py`**: a hash table with separate chaining. It doubles in
-  size when the load factor goes above 0.75. Setting an existing key replaces
-  its value, so the last write wins.
-- **`kvstore/storage.py`**: the append-only log. Each mutation is one JSON line.
-  Every write is flushed and `fsync`'d right away. A torn last line (from a
-  crash mid-write) is skipped during replay.
-- **`kvstore/store.py`**: the store logic. Each mutation is expressed as a log
-  record, such as `["SET", k, v]`. The same `_apply` function runs for live
-  commands and for log replay, so the state after a restart matches the state
-  before it.
-  - **Expiration** is stored as an absolute timestamp, so it still applies
-    after a restart. Expired keys are removed lazily, when they are next read.
-  - **Transactions** buffer their log records. You can read your own writes
-    inside a transaction. `COMMIT` writes the buffered records as a single
-    `["TXN", [...]]` line, so replay applies all of them or none.
-    `ABORT` rebuilds memory from the log.
-- **`kvstore/cli.py`**: parses each command and dispatches it to the store.
 
 ## Testing and linting
 
@@ -82,3 +71,5 @@ GitHub Actions (`.github/workflows/ci.yml`) runs both on every push.
 ```bash
 gradebot project1 --dir . --run "python3 main.py"
 ```
+
+<img width="1815" height="984" alt="image" src="https://github.com/user-attachments/assets/9b0187d8-454d-453b-af63-b26a2058192d" />
