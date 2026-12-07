@@ -1,6 +1,7 @@
 """EUID:mm1883
 Append-only log persistence.
-Every mutation is written to ``data.db`` as one JSON-encoded line. A transaction is written as a single ``["TXN", [...]]`` line so that
+Every mutation is written to ``data.db`` as one JSON-encoded line. A transaction is written as single
+``["TXN", [...]]`` line so that
 it is applied all-or-nothing on replay.
 """
 
