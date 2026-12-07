@@ -1,4 +1,6 @@
-"""A simple persistent key-value store backed by an append-only log."""
+"""Euid: mm1883
+A simple persistent key-value store backed by an append-only log.
+"""
 
 __all__ = ["HashMap", "KVStore", "AppendOnlyLog"]
 

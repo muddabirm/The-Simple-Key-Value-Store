@@ -1,4 +1,5 @@
-"""Command-line front end: parses commands from stdin, prints to stdout.
+"""EUID:mm1883
+Command-line front end: parses commands from stdin, prints to stdout.
 
 Output conventions (one response per command, every line flushed):
 

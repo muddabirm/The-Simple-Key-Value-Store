@@ -1,10 +1,6 @@
-"""Core key-value store logic: data types, expiration and transactions.
-
-All mutations are expressed as *records* (small lists such as
-``["SET", key, value]``). A record is first applied to the in-memory index
-by :meth:`KVStore._apply` and then appended to the log. Replaying the log
-on startup runs exactly the same ``_apply`` code, so the rebuilt state is
-always identical to the state before the restart.
+"""EUID:mm1883
+Core key-value store logic: data types, expiration and transactions.
+All mutations are expressed as *records*.
 """
 
 from __future__ import annotations

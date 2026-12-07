@@ -1,8 +1,5 @@
-"""A hand-written hash table used as the in-memory index.
-
-The assignment forbids relying on the language's built-in dictionary/map
-types for the index, so this module implements a separate-chaining hash
-table on top of plain Python lists.
+"""EUID:mm1883
+A hand-written hash table used as the in-memory index.
 """
 
 from __future__ import annotations

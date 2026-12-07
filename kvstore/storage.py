@@ -1,9 +1,6 @@
-"""Append-only log persistence.
-
-Every mutation is written to ``data.db`` as one JSON-encoded line, flushed
-and fsync'd immediately so that it survives the process being killed. On
-startup the log is replayed from the beginning to rebuild the in-memory
-index. A transaction is written as a single ``["TXN", [...]]`` line so that
+"""EUID:mm1883
+Append-only log persistence.
+Every mutation is written to ``data.db`` as one JSON-encoded line. A transaction is written as a single ``["TXN", [...]]`` line so that
 it is applied all-or-nothing on replay.
 """
 

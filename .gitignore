@@ -2,3 +2,4 @@ data.db
 __pycache__/
 *.pyc
 .ruff_cache/
+gradebot.exe
