@@ -16,9 +16,6 @@ python3 main.py
 ```bash
 printf 'SET name alice\nGET name\nEXIT\n' | python3 main.py
 ```
-
-## Commands
-
 ## Supported Commands
 
 ### Basic Key-Value
